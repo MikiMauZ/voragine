@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "Post": {
+      "title": "Post",
+      "description": "A blog post or article.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title of the post." },
+        "slug": { "type": "string", "description": "URL-friendly slug." },
+        "content": { "type": "string", "description": "Markdown content." },
+        "excerpt": { "type": "string", "description": "Short summary." },
+        "published": { "type": "boolean", "description": "Whether the post is public." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp." },
+        "authorId": { "type": "string", "description": "UID of the author." },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "List of tags." }
+      },
+      "required": ["title", "slug", "content", "createdAt", "authorId"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Project title." },
+        "description": { "type": "string", "description": "Project description." },
+        "imageUrl": { "type": "string", "description": "URL to project image." },
+        "link": { "type": "string", "description": "External link." },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Tech stack or categories." },
+        "order": { "type": "integer", "description": "Display order." }
+      },
+      "required": ["title", "description"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global website configuration.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string" },
+        "bio": { "type": "string" },
+        "footerText": { "type": "string" },
+        "socialLinks": {
+          "type": "object",
+          "properties": {
+            "github": { "type": "string" },
+            "twitter": { "type": "string" },
+            "linkedin": { "type": "string" }
+          }
+        }
+      }
+    },
+    "User": {
+      "title": "User",
+      "description": "An administrative user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "editor"] }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/posts/{postId}": { "schema": "Post", "description": "Blog posts collection." },
+    "/projects/{projectId}": { "schema": "Project", "description": "Portfolio projects collection." },
+    "/settings/global": { "schema": "SiteSettings", "description": "Global settings document." },
+    "/users/{userId}": { "schema": "User", "description": "User profiles for access control." }
+  }
+}
