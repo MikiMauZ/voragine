@@ -2,59 +2,36 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // ===============================================================
-    // Assumed Data Model
-    // ===============================================================
-    //
-    // Collection: users
-    // Fields: uid (string), email (string), role (string)
-    //
-    // Collection: posts
-    // Fields: title, slug, content, excerpt, published, createdAt, updatedAt, authorId, tags
-    //
-    // Collection: projects
-    // Fields: title, description, imageUrl, link, tags, order
-    //
-    // Document: settings/global
-    // Fields: siteName, bio, footerText, socialLinks
-    //
-    // ===============================================================
-
     // Helper Functions
     function isAuthenticated() {
       return request.auth != null;
     }
 
     function isAdmin() {
-      return isAuthenticated() && request.auth.token.email == "m2cmmc@gmail.com" && request.auth.token.email_verified == true;
+      return isAuthenticated() && request.auth.token.email == "m2cmmc@gmail.com";
     }
 
     // --- Users ---
     match /users/{userId} {
-      allow read: if isAdmin();
-      allow create: if isAuthenticated() && request.auth.uid == userId && request.auth.token.email == "m2cmmc@gmail.com";
-      allow update: if isAdmin();
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
     }
 
     // --- Posts ---
     match /posts/{postId} {
-      allow read: if resource.data.published == true || isAdmin();
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow read: if true; // Publicly readable
+      allow write: if isAdmin();
     }
 
     // --- Projects ---
     match /projects/{projectId} {
-      allow read: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow read: if true; // Publicly readable
+      allow write: if isAdmin();
     }
 
     // --- Settings ---
-    match /settings/global {
-      allow read: if true;
+    match /settings/{settingId} {
+      allow read: if true; // Publicly readable
       allow write: if isAdmin();
     }
   }

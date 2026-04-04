@@ -92,9 +92,7 @@ const PublicLayout: React.FC = () => {
 
       {/* Navigation */}
       <nav className="sticky top-0 z-50 py-6 flex justify-center gap-8 font-serif uppercase tracking-[0.2em] text-xs text-ash">
-        <Link to="/" className={`hover:text-gold transition-colors ${location.pathname === '/' ? 'text-gold' : ''}`}>Inicio</Link>
-        <Link to="/blog" className={`hover:text-gold transition-colors ${location.pathname.startsWith('/blog') ? 'text-gold' : ''}`}>Blog</Link>
-        <Link to="/projects" className={`hover:text-gold transition-colors ${location.pathname === '/projects' ? 'text-gold' : ''}`}>Proyectos</Link>
+        <Link to="/" className={`hover:text-gold transition-colors ${location.pathname === '/' ? 'text-gold' : ''}`}>Archivo</Link>
         {isAdmin && <Link to="/admin" className="hover:text-gold transition-colors"><Settings size={14} /></Link>}
         {user ? (
           <button onClick={logout} className="hover:text-gold transition-colors"><LogOut size={14} /></button>

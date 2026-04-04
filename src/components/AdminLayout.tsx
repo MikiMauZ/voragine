@@ -9,9 +9,8 @@ const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
 
   const navItems = [
-    { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-    { name: 'Posts', path: '/admin/posts', icon: FileText },
-    { name: 'Proyectos', path: '/admin/projects', icon: Briefcase },
+    { name: 'Oráculo', path: '/admin', icon: LayoutDashboard },
+    { name: 'Archivo', path: '/admin/posts', icon: FileText },
     { name: 'Ajustes', path: '/admin/settings', icon: Settings },
   ];
 

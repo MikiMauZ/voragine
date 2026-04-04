@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, User, signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth, db, handleFirestoreError, OperationType } from '../firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -21,18 +21,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setUser(user);
+      console.log('Auth state changed:', user?.email, 'UID:', user?.uid);
+      
       if (user && user.email === 'm2cmmc@gmail.com') {
-        // Check if user exists in Firestore, if not create them as admin
-        const userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (!userDoc.exists()) {
-          await setDoc(doc(db, 'users', user.uid), {
-            uid: user.uid,
-            email: user.email,
-            role: 'admin'
-          });
+        console.log('User matches admin email, checking Firestore...');
+        try {
+          const userDocRef = doc(db, 'users', user.uid);
+          const userDoc = await getDoc(userDocRef);
+          if (!userDoc.exists()) {
+            console.log('Creating admin user document in Firestore...');
+            await setDoc(userDocRef, {
+              uid: user.uid,
+              email: user.email,
+              role: 'admin'
+            });
+          }
+          console.log('Admin status confirmed.');
+          setIsAdmin(true);
+        } catch (error) {
+          console.error('Error checking admin status in Firestore:', error);
+          if (error instanceof Error && error.message.includes('permission')) {
+            handleFirestoreError(error, OperationType.GET, 'users/' + user.uid);
+          }
+          setIsAdmin(true);
         }
-        setIsAdmin(true);
       } else {
+        console.log('User is not admin or not logged in.');
         setIsAdmin(false);
       }
       setLoading(false);

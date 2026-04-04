@@ -1,108 +1,153 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteData } from '../hooks/useSiteData';
-import { ArrowRight } from 'lucide-react';
+import { Search, Tag as TagIcon, X } from 'lucide-react';
 
 const Home: React.FC = () => {
-  const { posts, projects } = useSiteData();
+  const { posts } = useSiteData();
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const recentPosts = posts.filter(p => p.published).slice(0, 3);
-  const featuredProjects = projects.slice(0, 2);
+  const publishedPosts = useMemo(() => 
+    posts.filter(p => p.published).sort((a, b) => {
+      const dateA = a.createdAt?.seconds ? a.createdAt.seconds : new Date(a.createdAt).getTime() / 1000;
+      const dateB = b.createdAt?.seconds ? b.createdAt.seconds : new Date(b.createdAt).getTime() / 1000;
+      return dateB - dateA;
+    }), 
+  [posts]);
+
+  const allTags = useMemo(() => {
+    const tags = new Set<string>();
+    publishedPosts.forEach(post => {
+      post.tags?.forEach(tag => tags.add(tag));
+    });
+    return Array.from(tags).sort();
+  }, [publishedPosts]);
+
+  const filteredPosts = useMemo(() => {
+    return publishedPosts.filter(post => {
+      const matchesTag = !selectedTag || post.tags?.includes(selectedTag);
+      const matchesSearch = !searchQuery || 
+        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        post.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        post.tags?.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesTag && matchesSearch;
+    });
+  }, [publishedPosts, selectedTag, searchQuery]);
 
   return (
-    <div className="space-y-32">
-      {/* Recent Posts */}
-      <section className="space-y-12">
-        <div className="flex items-end justify-between border-b border-white/10 pb-8">
-          <h2 className="text-4xl font-bold italic font-serif">I. Los Escritos</h2>
-          <Link to="/blog" className="text-ash hover:text-white flex items-center gap-2 uppercase tracking-widest text-xs font-bold transition-colors">
-            Ver todos <ArrowRight size={14} />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          {recentPosts.map((post, i) => (
-            <Link 
-              key={post.id} 
-              to={`/blog/${post.slug}`} 
-              className={`glass-card p-8 pt-12 flex flex-col items-start group ${i % 2 === 0 ? 'shape-1' : 'shape-2'}`}
+    <div className="space-y-16">
+      {/* Search & Filter Bar */}
+      <div className="flex flex-col md:flex-row gap-6 items-center justify-between border-b border-white/10 pb-8 sticky top-20 z-30 bg-void/80 backdrop-blur-md -mx-4 px-4 py-4 rounded-b-2xl">
+        <div className="relative w-full md:w-96 group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-ash group-focus-within:text-gold transition-colors" size={18} />
+          <input 
+            type="text"
+            placeholder="Buscar en la vorágine..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-white/5 border border-white/10 rounded-full py-3 pl-12 pr-6 text-ethereal focus:outline-none focus:border-gold/50 transition-all font-serif italic"
+          />
+          {searchQuery && (
+            <button 
+              onClick={() => setSearchQuery('')}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-ash hover:text-white"
             >
-              <div className="aspect-[4/5] w-full bg-neutral-800 rounded-[2rem] overflow-hidden mb-8">
-                <img
-                  src={`https://picsum.photos/seed/${post.slug}/800/1000`}
-                  alt={post.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div className="space-y-4">
-                <div className="flex gap-2 text-[10px] uppercase tracking-widest text-gold/50 font-bold">
-                  {post.tags?.map(tag => <span key={tag}>#{tag}</span>)}
-                </div>
-                <h3 className="text-3xl font-bold font-serif group-hover:text-gold transition-colors">{post.title}</h3>
-                <p className="text-ash line-clamp-2 leading-relaxed font-light">{post.excerpt}</p>
-                <div className="mystic-btn mt-4">Sumergirse</div>
-              </div>
-            </Link>
+              <X size={16} />
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-2 justify-center md:justify-end">
+          <button
+            onClick={() => setSelectedTag(null)}
+            className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all border ${!selectedTag ? 'bg-gold text-void border-gold' : 'bg-white/5 text-ash border-white/10 hover:border-white/30'}`}
+          >
+            Todos
+          </button>
+          {allTags.map(tag => (
+            <button
+              key={tag}
+              onClick={() => setSelectedTag(tag)}
+              className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all border ${selectedTag === tag ? 'bg-gold text-void border-gold' : 'bg-white/5 text-ash border-white/10 hover:border-white/30'}`}
+            >
+              #{tag}
+            </button>
           ))}
         </div>
-      </section>
+      </div>
 
-      {/* Featured Projects */}
-      <section className="space-y-12">
-        <div className="flex items-end justify-between border-b border-white/10 pb-8">
-          <h2 className="text-4xl font-bold italic font-serif">II. Las Visiones</h2>
-          <Link to="/projects" className="text-ash hover:text-white flex items-center gap-2 uppercase tracking-widest text-xs font-bold transition-colors">
-            Explorar más <ArrowRight size={14} />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          {/* Featured Interactive Project */}
-          <div className="glass-card shape-1 p-12 flex flex-col group border-[#c9b037]/20">
-            <div className="aspect-video bg-[#1a0326] rounded-[2rem] overflow-hidden mb-8 flex items-center justify-center relative border border-[#c9b037]/10">
-              <span className="text-8xl group-hover:scale-110 transition-transform duration-700">🦅</span>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1a0326] to-transparent opacity-40"></div>
-            </div>
-            <div className="space-y-4">
-              <div className="text-[10px] uppercase tracking-widest text-[#c9b037]/50 font-bold">Experimento Interactivo</div>
-              <h3 className="text-4xl font-bold italic font-serif text-white group-hover:text-[#c9b037] transition-colors">El Ojo del Cuervo</h3>
-              <p className="text-ash text-lg leading-relaxed font-light">Un oráculo digital basado en las runas de la bruja. Encuentra respuestas en el movimiento del caos.</p>
-              <div className="mt-8">
-                <Link to="/projects/rune-reader" className="mystic-btn" style={{ color: '#c9b037' }}>Lanzar las Runas</Link>
-              </div>
-            </div>
+      {/* Feed */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {filteredPosts.length > 0 ? (
+          filteredPosts.map((post, i) => {
+            const isInteractive = post.interactiveComponent === 'RuneReader' || post.tags?.includes('interactivo');
+            
+            return (
+              <Link 
+                key={post.id} 
+                to={post.interactiveComponent === 'RuneReader' ? '/projects/rune-reader' : `/blog/${post.slug}`} 
+                className={`glass-card p-6 flex flex-col group transition-all duration-500 hover:-translate-y-2 ${isInteractive ? 'border-gold/30 shadow-[0_0_30px_rgba(197,160,89,0.1)]' : ''}`}
+              >
+                <div className="aspect-[16/10] w-full bg-neutral-900 rounded-2xl overflow-hidden mb-6 relative">
+                  {isInteractive ? (
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#1a0326]">
+                      <span className="text-6xl group-hover:scale-125 transition-transform duration-700">
+                        {post.interactiveComponent === 'RuneReader' ? '🦅' : '🔮'}
+                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#1a0326] to-transparent opacity-40"></div>
+                    </div>
+                  ) : (
+                    <img
+                      src={`https://picsum.photos/seed/${post.slug}/800/500`}
+                      alt={post.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-60 group-hover:opacity-100"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {isInteractive && (
+                    <div className="absolute top-4 right-4 bg-gold text-void text-[8px] font-bold uppercase tracking-tighter px-2 py-1 rounded">
+                      Interactivo
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3 flex-grow">
+                  <div className="flex flex-wrap gap-2 text-[9px] uppercase tracking-widest text-gold/50 font-bold">
+                    {post.tags?.map(tag => <span key={tag}>#{tag}</span>)}
+                  </div>
+                  <h3 className="text-2xl font-bold font-serif group-hover:text-gold transition-colors leading-tight">
+                    {post.title}
+                  </h3>
+                  <p className="text-ash text-sm line-clamp-3 leading-relaxed font-light">
+                    {post.excerpt}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-between">
+                  <span className="text-[10px] text-ash/50 uppercase tracking-widest font-bold">
+                    {new Date(post.createdAt?.seconds ? post.createdAt.seconds * 1000 : post.createdAt).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  </span>
+                  <div className={`text-[10px] uppercase tracking-widest font-bold group-hover:translate-x-1 transition-transform ${isInteractive ? 'text-gold' : 'text-ash'}`}>
+                    {isInteractive ? 'Lanzar' : 'Leer'} →
+                  </div>
+                </div>
+              </Link>
+            );
+          })
+        ) : (
+          <div className="col-span-full py-32 text-center space-y-4">
+            <div className="text-6xl opacity-20">🌑</div>
+            <p className="text-ash font-serif italic text-xl">No se encontró nada en este rincón de la vorágine.</p>
+            <button 
+              onClick={() => { setSelectedTag(null); setSearchQuery(''); }}
+              className="text-gold hover:underline uppercase tracking-widest text-xs font-bold"
+            >
+              Limpiar filtros
+            </button>
           </div>
-
-          {featuredProjects.map((project, i) => (
-            <div 
-              key={project.id} 
-              className={`glass-card p-12 flex flex-col group ${i % 2 === 0 ? 'shape-2' : 'shape-3'}`}
-            >
-              <div className="aspect-video bg-neutral-800 rounded-[2rem] overflow-hidden mb-8">
-                <img
-                  src={project.imageUrl || `https://picsum.photos/seed/${project.id}/1200/800`}
-                  alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-50 group-hover:opacity-100"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-4xl font-bold italic font-serif group-hover:text-white transition-colors">{project.title}</h3>
-                <p className="text-ash text-lg leading-relaxed font-light">{project.description}</p>
-                <div className="flex flex-wrap gap-2 pt-4">
-                  {project.tags?.map(tag => (
-                    <span key={tag} className="px-4 py-1.5 bg-white/5 text-ash rounded-full text-[10px] font-bold uppercase tracking-widest border border-white/5">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-8">
-                  <div className="mystic-btn btn-white">Contemplar</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+        )}
+      </div>
     </div>
   );
 };

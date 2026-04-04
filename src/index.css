@@ -185,3 +185,47 @@
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* MDEditor Overrides */
+[data-color-mode="dark"] .w-md-editor {
+  --color-canvas-default: #0a0a0a !important;
+  --color-canvas-subtle: #141414 !important;
+  --color-border-default: rgba(197, 160, 89, 0.1) !important;
+  --color-fg-default: #e2e2e2 !important;
+  --color-accent-fg: #C5A059 !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  background-color: #0a0a0a !important;
+  box-shadow: none !important;
+}
+
+[data-color-mode="dark"] .w-md-editor-toolbar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  background-color: #141414 !important;
+}
+
+[data-color-mode="dark"] .w-md-editor-toolbar ul li button {
+  color: #8c8c8c !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+[data-color-mode="dark"] .w-md-editor-toolbar ul li button svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+[data-color-mode="dark"] .w-md-editor-toolbar ul li button:hover {
+  color: #C5A059 !important;
+}
+
+[data-color-mode="dark"] .w-md-editor-preview {
+  background-color: transparent !important;
+  box-shadow: -1px 0 0 0 rgba(255, 255, 255, 0.05) inset !important;
+}
+
+[data-color-mode="dark"] .wmde-markdown {
+  font-family: "Cormorant Garamond", serif !important;
+  background-color: transparent !important;
+  color: #e2e2e2 !important;
+}
+
